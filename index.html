@@ -509,7 +509,7 @@ const teste = local && params.get('agora');
 const simulado = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(teste || '') ? new Date(teste + ':00Z') : null;
 const inicio = Date.now();
 const cenario = params.get('cenario') ?? 'completa';
-const demo = local && ['completa', 'sem-foto-e-servicos', 'so-retirada'].includes(cenario);
+const demo = ['completa', 'sem-foto-e-servicos', 'so-retirada'].includes(cenario);
 if (demo) {
   loja.fotoFachada = cenario === 'completa' ? loja.exemplos.fotoFachada : null;
   loja.servicos = cenario === 'completa' ? loja.exemplos.servicos : null;
@@ -582,7 +582,7 @@ hoje.hidden = false;
 destaque.hidden = false;
 if (simulado || demo) {
   const aviso = document.createElement('p');
-  aviso.textContent = 'Prévia local · ' + [simulado && 'horário simulado', demo && 'cenário de exemplo'].filter(Boolean).join(' · ');
+  aviso.textContent = 'Demonstração · ' + [simulado && 'horário simulado', demo && 'cenário de exemplo'].filter(Boolean).join(' · ');
   aviso.className = 'nearby-note';
   destaque.after(aviso);
 }
