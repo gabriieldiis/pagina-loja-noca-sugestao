@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kalunga Líbero Badaró | Endereço e horários</title>
+<title>Kalunga Líbero Badaró | Endereço e horário</title>
+<meta name="description" content="Kalunga Líbero Badaró: Rua Líbero Badaró, 309, Centro, São Paulo. Horário de funcionamento, como chegar e serviços da loja.">
+<link rel="canonical" href="https://www.kalunga.com.br/lojas/endereco/sao-paulo-capital/9/horario-de-funcionamento/0064">
 <link rel="stylesheet" href="assets/loja.css">
 <script src="assets/dados-loja.js" defer></script>
 <script src="assets/lojas-proximas.exemplo.js" defer></script>
@@ -73,9 +75,10 @@
 <a href="https://www.kalunga.com.br/hotsite/click-e-retire">Como funciona a retirada</a>
 </section>
 </template>
-<template id="estacionamento-modelo">
-<section class="card parking" aria-label="Estacionamento">
-<span class="parking-icon" aria-hidden="true">P</span><div><strong>Estacionamento</strong><p></p></div>
+<template id="servicos-modelo">
+<section class="card pad" aria-labelledby="servicos-titulo">
+<div class="heading"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></span><h2 id="servicos-titulo">Serviços nesta loja</h2></div>
+<ul class="servicos-lista"></ul>
 </section>
 </template>
 <a class="card store-link support-link" href="https://www.kalunga.com.br/atendimento-cliente-kalunga">
@@ -100,8 +103,7 @@
 </div>
 
 <section class="nearby" aria-labelledby="proximas-titulo" hidden>
-<h2 id="proximas-titulo">Lojas próximas</h2>
-<p class="nearby-note">Amostra de unidades. Distâncias em linha reta.</p>
+<h2 id="proximas-titulo">Outras lojas perto desta</h2>
 <div class="nearby-list"></div>
 </section>
 </main>

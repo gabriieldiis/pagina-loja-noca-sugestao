@@ -34,11 +34,12 @@ const params = new URLSearchParams(location.search);
 const teste = local && params.get('agora');
 const simulado = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(teste || '') ? new Date(teste + ':00Z') : null;
 const inicio = Date.now();
-const demo = local && params.get('demo') === '1';
+const cenario = params.get('cenario') ?? 'completa';
+const demo = local && ['completa', 'sem-foto-e-servicos', 'so-retirada'].includes(cenario);
 if (demo) {
-  // TODO back-end: valores fictícios visíveis apenas na prévia local.
-  loja.retirada = { disponivel: true, prazo: '3 horas' };
-  loja.estacionamento = { informado: true, descricao: 'Estacionamento conveniado · 1h grátis com compra' };
+  loja.fotoFachada = cenario === 'completa' ? loja.exemplos.fotoFachada : null;
+  loja.servicos = cenario === 'completa' ? loja.exemplos.servicos : null;
+  loja.retirada = cenario === 'sem-foto-e-servicos' ? null : loja.exemplos.retirada;
 }
 
 function agoraLocal() {
@@ -107,7 +108,7 @@ hoje.hidden = false;
 destaque.hidden = false;
 if (simulado || demo) {
   const aviso = document.createElement('p');
-  aviso.textContent = 'Prévia local · ' + [simulado && 'horário simulado', demo && 'serviços de exemplo'].filter(Boolean).join(' · ');
+  aviso.textContent = 'Prévia local · ' + [simulado && 'horário simulado', demo && 'cenário de exemplo'].filter(Boolean).join(' · ');
   aviso.className = 'nearby-note';
   destaque.after(aviso);
 }
@@ -121,11 +122,63 @@ if (loja.retirada?.disponivel === true) {
     : 'Compre no site e retire nesta loja. Sem custo de frete.';
   retiradaModelo.before(card);
 }
-const estacionamentoModelo = document.querySelector('#estacionamento-modelo');
-if (loja.estacionamento?.informado && loja.estacionamento.descricao?.trim()) {
-  const card = estacionamentoModelo.content.cloneNode(true);
-  card.querySelector('p').textContent = loja.estacionamento.descricao;
-  estacionamentoModelo.before(card);
+const servicosModelo = document.querySelector('#servicos-modelo');
+const servicosDaLoja = [
+  ['copyEPrint', 'Copy e Print', '#i-copy'],
+  ['trocaDevolucao', 'Troca e devolução', '#i-route'],
+  ['estacionamento', 'Estacionamento', null],
+  ['acessibilidade', 'Acessibilidade', '#i-pin']
+].filter(([chave]) => loja.servicos?.[chave]?.disponivel === true);
+
+if (servicosDaLoja.length) {
+  const card = servicosModelo.content.cloneNode(true);
+  const listaServicos = card.querySelector('ul');
+  for (const [chave, nome, icone] of servicosDaLoja) {
+    const item = document.createElement('li');
+    const marca = document.createElement('span');
+    marca.className = icone ? 'servico-icone' : 'parking-icon';
+    marca.setAttribute('aria-hidden', 'true');
+    if (icone) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'icon');
+      const use = document.createElementNS(svg.namespaceURI, 'use');
+      use.setAttribute('href', icone);
+      svg.append(use);
+      marca.append(svg);
+    } else marca.textContent = 'P';
+
+    const texto = document.createElement('div');
+    const titulo = document.createElement('strong');
+    titulo.textContent = nome;
+    texto.append(titulo);
+    const descricao = loja.servicos[chave].descricao?.trim();
+    if (descricao) {
+      const paragrafo = document.createElement('p');
+      paragrafo.textContent = descricao;
+      texto.append(paragrafo);
+    }
+    item.append(marca, texto);
+    listaServicos.append(item);
+  }
+  servicosModelo.before(card);
+}
+
+if (loja.fotoFachada?.url) {
+  const mapa = document.querySelector('.map-card');
+  const coluna = document.createElement('div');
+  coluna.className = 'coluna-com-fachada';
+  const moldura = document.createElement('div');
+  moldura.className = 'card fachada';
+  const foto = document.createElement('img');
+  foto.loading = 'lazy';
+  foto.width = 800;
+  foto.height = 450;
+  const { rua, numero } = loja.endereco;
+  foto.alt = loja.fotoFachada.alt || 'Fachada da ' + loja.nome + ', ' + rua + ', ' + numero;
+  foto.src = loja.fotoFachada.url;
+  moldura.append(foto);
+  mapa.before(coluna);
+  coluna.append(moldura, mapa);
 }
 
 function haversine(origem, destino) {
@@ -156,7 +209,7 @@ for (const registro of proximas) {
   const nome = document.createElement('h3');
   nome.textContent = registro.item.nome;
   const detalhe = document.createElement('p');
-  detalhe.textContent = registro.item.bairro + ' · ' + formatoDistancia.format(registro.km) + ' km';
+  detalhe.textContent = registro.item.bairro + ' · a ' + formatoDistancia.format(registro.km) + ' km desta loja';
   registro.status = document.createElement('p');
   registro.status.className = 'store-status';
   link.append(nome, detalhe, registro.status);
@@ -233,8 +286,10 @@ function posicionarRotas() {
   if (!rotas.open || folhaMobile.matches) return;
   const ancora = rota.getBoundingClientRect();
   const abaixo = ancora.bottom + 8;
+  const cabeAbaixo = abaixo + rotas.offsetHeight <= innerHeight;
+  rotas.toggleAttribute('data-acima', !cabeAbaixo);
   rotas.style.left = Math.max(8, Math.min(ancora.left, innerWidth - rotas.offsetWidth - 8)) + 'px';
-  rotas.style.top = Math.max(8, abaixo + rotas.offsetHeight <= innerHeight ? abaixo : ancora.top - rotas.offsetHeight - 8) + 'px';
+  rotas.style.top = Math.max(8, cabeAbaixo ? abaixo : ancora.top - rotas.offsetHeight - 8) + 'px';
 }
 
 function fecharRotas() {
