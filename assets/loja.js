@@ -37,7 +37,6 @@ const inicio = Date.now();
 const cenario = params.get('cenario') ?? 'completa';
 const demo = local && ['completa', 'sem-foto-e-servicos', 'so-retirada'].includes(cenario);
 if (demo) {
-  loja.fotoFachada = cenario === 'completa' ? loja.exemplos.fotoFachada : null;
   loja.servicos = cenario === 'completa' ? loja.exemplos.servicos : null;
   loja.retirada = cenario === 'sem-foto-e-servicos' ? null : loja.exemplos.retirada;
 }
@@ -161,24 +160,6 @@ if (servicosDaLoja.length) {
     listaServicos.append(item);
   }
   servicosModelo.before(card);
-}
-
-if (loja.fotoFachada?.url) {
-  const mapa = document.querySelector('.map-card');
-  const coluna = document.createElement('div');
-  coluna.className = 'coluna-com-fachada';
-  const moldura = document.createElement('div');
-  moldura.className = 'card fachada';
-  const foto = document.createElement('img');
-  foto.loading = 'lazy';
-  foto.width = 800;
-  foto.height = 450;
-  const { rua, numero } = loja.endereco;
-  foto.alt = loja.fotoFachada.alt || 'Fachada da ' + loja.nome + ', ' + rua + ', ' + numero;
-  foto.src = loja.fotoFachada.url;
-  moldura.append(foto);
-  mapa.before(coluna);
-  coluna.append(moldura, mapa);
 }
 
 function haversine(origem, destino) {
